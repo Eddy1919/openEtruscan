@@ -1,4 +1,4 @@
-fastapi>=0.165.0,<1
-uvicorn[standard]>=0.54.0,<1
-transformers>=5.24.0,<6
+fastapi>=0.165.1,<1
+uvicorn[standard]>=0.55.0,<1
+transformers>=5.26.0,<6
 torch>=2.15.0,<3
