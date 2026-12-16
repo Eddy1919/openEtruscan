@@ -28,8 +28,10 @@ order:
    fixture and the collection hook now probe the daemon rather than trusting
    that an importable ``testcontainers`` means a reachable one.
 
-The chosen URL is exported as ``OE_TEST_DATABASE_URL`` and the
-``Base.metadata.create_all`` is run against it once per session. Per-test
+A Postgres URL chosen by (1) or (2) is also exported for the session as
+``DATABASE_URL`` and ``settings.database_url`` (psycopg2 form), so sync
+``Corpus.load()`` callers hit the test database and never a developer's
+``.env``. ``Base.metadata.create_all`` is run against it once per session. Per-test
 isolation is delivered by truncating user tables in ``db_session``.
 """
 
@@ -43,11 +45,24 @@ import os
 os.environ.setdefault("ENVIRONMENT", "testing")
 os.environ.setdefault("ENABLE_DOCS", "1")
 
+# Never let a developer's .env choose the database. Settings loads `.env` and
+# `../.env` from the working directory, so with DATABASE_URL unset, a dev
+# DATABASE_URL pointing at a hosted database (Neon, prod) reached every sync
+# `Corpus.load()` caller: TestFamilyGraph DELETEs and INSERTs inscriptions
+# T1..T4 and runs `_ensure_db` DDL. An environment variable beats `.env`, so pin
+# DATABASE_URL to the Settings default (the value a checkout with no .env gets)
+# before openetruscan is imported. It is not a Postgres URL, so the fixture
+# routing below (CI DSN / testcontainers / SQLite) is unchanged, and psycopg2
+# rejects it as an invalid DSN without opening a connection. The `database_url`
+# fixture repoints it at the session's own test database once one is chosen.
+if not os.environ.get("DATABASE_URL"):
+    os.environ["DATABASE_URL"] = "sqlite:///data/corpus.db"
+
 import socket  # noqa: E402
 import time  # noqa: E402
 import warnings  # noqa: E402
 from collections.abc import AsyncGenerator, Generator  # noqa: E402
-from contextlib import suppress  # noqa: E402
+from contextlib import contextmanager, suppress  # noqa: E402
 from functools import cache  # noqa: E402
 from typing import Any  # noqa: E402
 
@@ -98,6 +113,23 @@ def _to_async_url(url: str) -> str:
 SQLITE_FALLBACK_URL = "sqlite+aiosqlite:///:memory:"
 
 
+@contextmanager
+def _pin_test_database_url(url: str) -> Generator[None, None, None]:
+    """Point DATABASE_URL and ``settings.database_url`` at the test database.
+
+    Sync ``Corpus.load()`` reads ``settings.database_url``, which otherwise
+    holds the import-time guard value above. psycopg2 cannot parse the
+    ``+asyncpg`` driver tag, so export the plain ``postgresql://`` form.
+    """
+    from openetruscan.core.config import settings
+
+    sync_url = url.replace("postgresql+asyncpg://", "postgresql://", 1)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("DATABASE_URL", sync_url)
+        mp.setattr(settings, "database_url", sync_url)
+        yield
+
+
 def _wait_for_port(host: str, port: int, timeout_s: float = 30.0) -> None:
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
@@ -114,7 +146,9 @@ def database_url() -> Generator[str, None, None]:
     explicit = os.environ.get("DATABASE_URL")
     if _is_postgres_url(explicit):
         # CI path: Postgres container already up via `services:`.
-        yield _to_async_url(explicit)
+        url = _to_async_url(explicit)
+        with _pin_test_database_url(url):
+            yield url
         return
 
     # Local path: testcontainers, but only if it can actually deliver. The
@@ -161,7 +195,8 @@ def database_url() -> Generator[str, None, None]:
             f"postgresql+asyncpg://{container.username}:{container.password}"
             f"@{host}:{port}/{container.dbname}"
         )
-        yield url
+        with _pin_test_database_url(url):
+            yield url
     finally:
         container.stop()
 
