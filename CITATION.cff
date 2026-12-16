@@ -38,8 +38,8 @@ abstract: >-
   LoRA) that embeds Etruscan and Latin in a shared vector space. It also
   includes a frozen benchmark, rosetta-eval-v1, with random, Levenshtein,
   and model baselines, and instructions to reproduce it.
-version: "1.5.0"
-date-released: "2026-11-25"
+version: "1.5.1"
+date-released: "2026-12-16"
 # The software's concept DOI: Zenodo's GitHub integration archives every
 # release from 1.5.0 on under it. The dataset is a separate record (concept
 # 10.5281/zenodo.20075835; v1.1.0 is preferred-citation below).
