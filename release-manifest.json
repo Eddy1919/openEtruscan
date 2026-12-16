@@ -168,12 +168,12 @@
       {
         "surface": "PyPI",
         "expected": "1.5.1",
-        "observed": "1.5.0",
-        "status": "stale",
+        "observed": "1.5.1",
+        "status": "resolved_2026-12-16",
         "self_resolving": true,
         "$self_resolving_note": "The release pipeline publishes this surface, so it must not gate the release. Without this flag --strict-manual deadlocks: the tag cannot pass while PyPI is stale, and PyPI cannot stop being stale without the tag.",
-        "verified": "2026-11-25 via pypi.org/pypi/openetruscan/json after the v1.5.0 tag: released versions are 0.1.0, 0.2.0, 0.3.0, 1.3.0, 1.3.1, 1.4.0, 1.5.0; latest is 1.5.0 (wheel and sdist), and the long description is the current README (zero em dashes, BibTeX at 1.5.0). 1.2.0 was never claimed and never will be (superseded before publish).",
-        "action": "Resolves with the v1.5.1 tag: release.yml's OIDC publish job delivers it from the tag, as it did for v1.5.0. Remaining hardening: PyPI accepts *any* environment name; tightening that to `pypi` on pypi.org would restrict publishing to this workflow's environment specifically."
+        "verified": "2026-12-16 via pypi.org/pypi/openetruscan/json after the v1.5.1 tag (release.yml run 49814825107, both jobs green): released versions are 0.1.0, 0.2.0, 0.3.0, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.5.1; latest is 1.5.1 (wheel and sdist), and the long description cites the software concept DOI 10.5281/zenodo.24538451 with BibTeX at 1.5.1. 1.2.0 was never claimed and never will be (superseded before publish).",
+        "action": "Resolved by the v1.5.1 tag; release.yml's OIDC publish job delivered it from the tag. Remaining hardening: PyPI accepts *any* environment name; tightening that to `pypi` on pypi.org would restrict publishing to this workflow's environment specifically."
       },
       {
         "surface": "frontend package.json / Footer / /cite",
