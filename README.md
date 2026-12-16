@@ -236,7 +236,7 @@ If you use OpenEtruscan in your research, please cite both the software and the 
   author    = {Panichi, Edoardo},
   title     = {{OpenEtruscan: open-source digital corpus platform for Etruscan epigraphy}},
   year      = {2026},
-  version   = {1.5.0},
+  version   = {1.5.1},
   doi       = {10.5281/zenodo.24538451},
   url       = {https://doi.org/10.5281/zenodo.24538451},
   publisher = {Zenodo}

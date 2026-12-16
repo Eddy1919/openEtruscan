@@ -14,6 +14,22 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-16
+
+A patch release. The package code is unchanged from 1.5.0. This release puts
+the corrected citation metadata on PyPI and in the Zenodo archive, and makes
+the test suite safe to run on a machine whose `.env` points at a hosted
+database. No migrations.
+
+### Fixed
+- **The test suite no longer takes its database from a developer's `.env`.**
+  `Settings` reads `.env` and `../.env` from the working directory, so with
+  `DATABASE_URL` unset, a local `.env` decided where `Corpus.load()`
+  connected during `pytest`, and `TestFamilyGraph` deletes and inserts
+  inscriptions. `tests/conftest.py` now pins `DATABASE_URL` before the
+  package is imported and points it at the session's test database once one
+  is chosen (#120).
+
 ### Changed
 - **The software cites its own DOI.** Zenodo archived v1.5.0 as the first
   release of a new software record: concept DOI 10.5281/zenodo.24538451,
@@ -24,6 +40,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (10.5281/zenodo.20075835, now `dataset_concept_doi` in the manifest) and
   stays the preferred citation for the data; the README adds a `@dataset`
   entry for it.
+- Lockfile and `services/byt5-restorer` dependency bumps (#117, #118, #119).
+  The package's declared dependencies are unchanged.
 
 ## [1.5.0] - 2026-11-25
 
