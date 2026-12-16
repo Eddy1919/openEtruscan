@@ -165,12 +165,17 @@ class TestPhonologicalDistance:
 
 @pytest.mark.slow
 @pytest.mark.requires_postgres
+@pytest.mark.usefixtures("database_url")
 class TestFamilyGraph:
     """Test family graph construction and queries (slow; parses all DB inscriptions).
 
     `Corpus.load()` hands its DSN straight to psycopg2, so on the SQLite
     fallback these raise `ProgrammingError: invalid dsn` rather than skipping.
     The marker makes that an honest skip.
+
+    `database_url` points `Corpus.load()` at the session's test database. These
+    tests DELETE and INSERT inscriptions, so they must never resolve the DSN
+    from anywhere else (a developer's .env once sent them to a hosted DB).
     """
 
     def _build_test_corpus(self):
